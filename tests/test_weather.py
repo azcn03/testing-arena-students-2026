@@ -15,48 +15,52 @@ from weather import (
 
 
 @pytest.mark.parametrize("time_text, expected", [
-    #Führende Nullen
+    # Führende Nullen
     ("01:01", 61),
     ("1:01", 61),
     ("01:1", 61),
     ("1:1", 61),
-    #Stunde zwischen 0 und 23
+    # Stunde & Minute Grenzwerte (0..23 und 0..59)
     ("0:0", 0),
+    ("00:00", 0),
     ("23:00", 1380),
-    #Minute zwischen 0 und 59
-    ("23:59", 1439),
+    ("00:59", 59),
     ("23:59", 1439),
 ])
 def test_parse_time_valid(time_text, expected):
     assert parse_time(time_text) == expected
 
 
-
 @pytest.mark.parametrize("invalid_time", [
-    #zwei Numerische Werte und : als Sep
-    ("00:00:00"),
-    ("00:"),
-    ("10"),
-    (":00:"),
-    (":59"),
-    (""),
-    ("abcd"),
-    ("ab:cd"),
-    #Stunde zwischen 0 und 23
-    ("-1:00"),
-    ("24:00"),
-    #Minute zwischen 0 und 59
-    ("0:-1"),
-    ("0:60"),
-    #Komma werte und Falsche Sep
-    ("1,1:2"),
-    ("1:2.1"),
-    ("1.1:2")
+    # Zwei numerische Werte und : als Separator
+    "00:00:00",
+    "00:",
+    "10",
+    ":00:",
+    ":59",
+    "",
+    "abcd",
+    "ab:cd",
+    # Leerzeichen & Vorzeichen (nicht rein numerisch)
+    " 12:00",
+    "12:00 ",
+    "12: 00",
+    "+12:00",
+    # Stunde außerhalb 0..23
+    "-1:00",
+    "24:00",
+    # Minute außerhalb 0..59
+    "0:-1",
+    "0:60",
+    # Kommawerte und falsche Separatoren
+    "1,1:2",
+    "1:2.1",
+    "1.1:2",
+    "12;00",
 ])
 def test_parse_time_invalid(invalid_time):
     with pytest.raises(ValueError):
         parse_time(invalid_time)
-
 
 
 
