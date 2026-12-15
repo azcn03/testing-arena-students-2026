@@ -63,9 +63,39 @@ def test_parse_time_invalid(invalid_time):
         parse_time(invalid_time)
 
 
+@pytest.mark.parametrize("line, expected", [
+    # Normalfall
+    ("Köln;14:21;21.7", ("Köln", 861, 21.7)),
+    (" Köln ; 14:21 ; 21.7 ", ("Köln", 861, 21.7)),
+    # Ganzzahl wird zu float umgewandelt, negative Temperatur
+    ("Bonn;00:00;-5", ("Bonn", 0, -5.0)),
+    ("StationX;12:00;-200.5", ("StationX", 720, -200.5)),
+    ("StationY;12:00;999.9", ("StationY", 720, 999.9)),
+])
+def test_parse_measurement_valid(line, expected):
+    assert parse_measurement(line) == expected
 
-def test_parse_measurement_regular_line():
-    assert parse_measurement("Köln;14:21;21.7") == ("Köln", 861, 21.7)
+
+@pytest.mark.parametrize("line", [
+    None,                    
+    123,                     
+    True,                    
+    "",                      
+    "Köln;14:21",            
+    "Köln;14:21;21.7;extra", 
+    ";14:21;21.7",           
+    "   ;14:21;21.7",        
+    "Köln;25:00;21.7",       
+    "Köln;;21.7",            
+    "Köln;14:21;warm",       
+    "Köln;14:21;",           
+    "Köln;14:21;21,7",       
+])
+def test_parse_measurement_invalid(line):
+    with pytest.raises(ValueError):
+        parse_measurement(line)
+
+
 
 
 def test_filter_by_temperature_regular_values():
